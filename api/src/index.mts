@@ -2,6 +2,7 @@ import { config } from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import { createServer } from "node:http";
+import registerRouter from "./routes/register.mjs";
 
 config();
 
@@ -15,6 +16,9 @@ if (!MONGO_URL) {
 const app = express();
 
 const server = createServer(app);
+
+app.use(express.json());
+app.use("/register", registerRouter);
 
 server.listen(PORT, async () => {
   try {
