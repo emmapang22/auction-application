@@ -73,3 +73,30 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+#registerWrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#registerForm {
+  padding: 20px;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#registerSuccessMsg {
+ text-align: center;
+ margin-top: 10px;
+ font-size: 16px;
+ color: yellow;
+}
