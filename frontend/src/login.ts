@@ -3,11 +3,15 @@ import "./style.css";
 document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const username = (document.getElementById("username") as HTMLInputElement)
-    .value;
+  const username = (
+    document.getElementById("username") as HTMLInputElement
+  ).value.trim();
 
-  const password = (document.getElementById("password") as HTMLInputElement)
-    .value;
+  const password = (
+    document.getElementById("password") as HTMLInputElement
+  ).value.trim();
+
+  const loginErrorMsg = document.getElementById("loginErrorMsg");
 
   const response = await fetch("http://localhost:3000/login", {
     method: "POST",
@@ -20,8 +24,14 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
 
   if (!response.ok) {
     console.error("Could not login");
-    return;
-  }
 
-  location.href = "../index.html";
+    if (loginErrorMsg) {
+      loginErrorMsg.textContent =
+        "Felaktigt användarnamn eller lösenord. Vänligen försök igen eller skapa nytt konto.";
+    }
+
+    return;
+  } else {
+    location.href = "../index.html";
+  }
 });
