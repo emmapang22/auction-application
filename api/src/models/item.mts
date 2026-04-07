@@ -8,5 +8,6 @@ export type Item = {
   currentBid: number;
   highestBidId?: string;
   startDate: Date;
-  status: "active" | "ended";
+  endDate: Date;
+  status: "pending" | "active" | "ended";
 };

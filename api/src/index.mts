@@ -7,6 +7,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
+import { startAuctionTimer } from "./utils/auctionTimer.mjs";
 
 config();
 
@@ -33,6 +34,7 @@ app.use("/login", loginRouter);
 server.listen(PORT, async () => {
   try {
     await mongoose.connect(MONGO_URL);
+    startAuctionTimer();
     console.log("API:et rullar på port:", PORT);
   } catch (error) {
     console.error("Kunde inte ansluta till databasen:", error);

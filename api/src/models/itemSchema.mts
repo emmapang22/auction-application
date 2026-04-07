@@ -18,11 +18,13 @@ const itemSchema = new mongoose.Schema({
     default: null,
   },
   startDate: { type: Date, required: true },
+  endDate: { type: Date, required: true },
+
   status: {
     type: String,
-    enum: ["active", "ended"],
+    enum: ["pending", "active", "ended"],
     required: true,
-    default: "active",
+    default: "pending",
   },
 });
 

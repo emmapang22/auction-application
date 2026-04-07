@@ -21,13 +21,19 @@ export const createAuction = async (
       return res.status(400).json({ message: "Det saknas något!" });
     }
 
+    const parsedStartDate = new Date(startDate);
+    const parsedEndDate = new Date(Date.now() + 20000);
+
+    const status = Date.now() < parsedStartDate.getTime() ? "pending" : "active";
+
     const itemData: {
       title: string;
       userId: string;
       startingBid: number;
       currentBid: number;
       startDate: Date;
-      status: "active";
+      endDate: Date;
+      status: "pending" | "active";
       description: string;
       image: string;
     } = {
@@ -35,8 +41,9 @@ export const createAuction = async (
       userId,
       startingBid,
       currentBid: startingBid,
-      startDate: new Date(startDate),
-      status: "active",
+      startDate: parsedStartDate,
+      endDate: parsedEndDate,
+      status,
       description,
       image,
     };
