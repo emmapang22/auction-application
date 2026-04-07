@@ -1,9 +1,11 @@
 import { config } from "dotenv";
-import express from "express";
+import express, { json } from "express";
 import mongoose from "mongoose";
 import { createServer } from "node:http";
 import registerRouter from "./routes/register.mjs";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import loginRouter from "./routes/loginRouter.mjs";
 
 config();
 
@@ -15,6 +17,12 @@ if (!MONGO_URL) {
 }
 
 const app = express();
+
+app.use(cors({ origin: true, credentials: true }));
+app.use(json());
+app.use(cookieParser());
+
+app.use("/login", loginRouter);
 
 const server = createServer(app);
 
