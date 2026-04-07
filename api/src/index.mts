@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
 import { startAuctionTimer } from "./utils/auctionTimer.mjs";
+import bidRoutes from "./routes/bidRoutes.mjs";
 
 config();
 
@@ -23,6 +24,7 @@ const app = express();
 app.use(express.json());
 app.use(auctionRoutes);
 app.use(cookieParser());
+app.use(bidRoutes);
 
 const server = createServer(app);
 
