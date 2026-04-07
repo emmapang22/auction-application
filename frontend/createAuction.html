@@ -1,9 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Skapa ny auktion</title>
+    <title>Skapa en ny auktion</title>
   </head>
-  <body></body>
+  <body>
+    <h1>Skapa auktion</h1>
+
+    <form id="auctionForm">
+      <label>
+        Rubrik
+        <input type="text" id="title" required minlength="12" maxlength="500" />
+      </label>
+
+      <label>
+        Beskrivning
+        <textarea id="description" required maxlength="1000"></textarea>
+      </label>
+
+      <label>
+        Bild-url
+        <input type="url" id="image" required />
+      </label>
+
+      <label>
+        Utropspris
+        <input type="number" id="startingBid" required min="1" />
+      </label>
+
+      <label>
+        Startdatum och tid
+        <input type="datetime-local" id="startDateTime" required />
+      </label>
+
+      <button type="submit">Skapa auktion</button>
+    </form>
+
+    <script type="module" src="/src/createAuction.ts"></script>
+  </body>
 </html>

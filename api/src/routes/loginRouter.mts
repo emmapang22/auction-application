@@ -12,7 +12,7 @@ loginRouter.post("/", async (req, res) => {
     const userDto = await loginUser({ username, password });
 
     if (userDto) {
-      const token = jwt.sign(userDto, "secret");
+      const token = jwt.sign(userDto, process.env.JWT_SECRET || "secret");
       const expires = new Date();
       expires.setHours(expires.getHours() + 1);
 

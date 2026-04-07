@@ -7,6 +7,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
+import getAuctionsRouter from "./routes/getAuctionsRouter.mjs"; // Lägg till denna import
 
 config();
 
@@ -20,15 +21,20 @@ if (!MONGO_URL) {
 const app = express();
 
 app.use(express.json());
-app.use(auctionRoutes);
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  }),
+);
 app.use(cookieParser());
-
-const server = createServer(app);
-
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
+app.use(getAuctionsRouter); // Lägg till denna användning
+app.use(auctionRoutes);
+
+const server = createServer(app);
 
 server.listen(PORT, async () => {
   try {

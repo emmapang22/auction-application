@@ -7,15 +7,14 @@ const userSchema = new Schema({
   password: { type: String, required: true },
 });
 
-const User = model("user", userSchema);
+const User = model("User", userSchema);
 
 export default User;
 
 export type UserType = InferSchemaType<typeof userSchema>;
 
-export const convertUserToDto = (user: UserType): UserDto => {
-  return {
-    username: user.username,
-    email: user.email,
-  } satisfies UserDto;
-};
+export const convertUserToDto = (user: UserType): UserDto => ({
+  id: user._id.toString(),
+  username: user.username,
+  email: user.email,
+});
