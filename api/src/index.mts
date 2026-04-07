@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import express, { json } from "express";
+import express from "express";
 import mongoose from "mongoose";
 import { createServer } from "node:http";
 import registerRouter from "./routes/register.mjs";
