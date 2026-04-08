@@ -1,4 +1,4 @@
-import { model, Schema, type InferSchemaType } from "mongoose";
+import mongoose, { model, Schema, type InferSchemaType } from "mongoose";
 import type { UserDto } from "./userDto.mjs";
 
 const userSchema = new Schema({
@@ -11,7 +11,9 @@ const User = model("User", userSchema);
 
 export default User;
 
-export type UserType = InferSchemaType<typeof userSchema>;
+export type UserType = InferSchemaType<typeof userSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
 
 export const convertUserToDto = (user: UserType): UserDto => ({
   id: user._id.toString(),
