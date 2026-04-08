@@ -1,18 +1,15 @@
 import type { BidOffer } from "../models/bidOffer.mjs";
 
-// get current bid
-const currentBidInKr = 888;
-
-// bid offer
-const placedBidInKr = 900;
-
 const INCREASE_WITH_FIVE_KR = 5;
 const INCREASE_WITH_TEN_KR = 10;
 const INCREASE_WITH_TWENTY_KR = 20;
 const INCREASE_WITH_FIFTY_KR = 50;
 const INCREASE_WITH_HUNDRED_KR = 100;
 
-export const minimumBidOffer = async () => {
+export const minimumBidOffer = async (
+  currentBidInKr: number,
+  placedBidInKr: number,
+) => {
   try {
     if (placedBidInKr <= currentBidInKr) {
       throw new Error(

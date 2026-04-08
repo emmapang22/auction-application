@@ -7,6 +7,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
+import { bidRouter } from "./routes/bidRouter.mjs";
 
 config();
 
@@ -29,6 +30,7 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
+app.use("/item", bidRouter);
 
 server.listen(PORT, async () => {
   try {
