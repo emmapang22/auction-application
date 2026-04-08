@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { bidSchema } from "./bidSchema.mjs";
 
 const itemSchema = new mongoose.Schema({
   title: { type: String, required: true },
@@ -24,6 +25,7 @@ const itemSchema = new mongoose.Schema({
     required: true,
     default: "active",
   },
+  bids: [bidSchema],
 });
 
 export const ItemModel = mongoose.model("Item", itemSchema);

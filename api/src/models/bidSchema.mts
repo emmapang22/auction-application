@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const bidSchema = new mongoose.Schema({
+export const bidSchema = new mongoose.Schema({
   itemId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Item",

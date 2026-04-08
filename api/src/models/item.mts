@@ -1,3 +1,5 @@
+import type { BidDto } from "./bidDto.mjs";
+
 export type Item = {
   _id?: string;
   title: string;
@@ -9,4 +11,5 @@ export type Item = {
   highestBidId?: string;
   startDate: Date;
   status: "active" | "ended";
+  bids: BidDto[];
 };
