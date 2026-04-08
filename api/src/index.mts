@@ -41,7 +41,6 @@ app.use("/login", loginRouter);
 app.use(getAuctionsRouter); // Lägg till denna användning
 app.use(auctionRoutes);
 
-const server = createServer(app);
 
 server.listen(PORT, async () => {
   try {
