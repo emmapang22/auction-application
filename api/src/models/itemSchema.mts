@@ -17,6 +17,12 @@ const itemSchema = new mongoose.Schema({
     required: false,
     default: null,
   },
+  winnerUserId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: false,
+    default: null,
+  },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
 

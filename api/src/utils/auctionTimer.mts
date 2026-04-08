@@ -1,4 +1,6 @@
 import { ItemModel } from "../models/itemSchema.mjs";
+import { Bid } from "../models/bidSchema.mjs";
+import User from "../models/userSchema.mjs";
 
 export const startAuctionTimer = () => {
     setInterval (async () => {
@@ -36,6 +38,19 @@ export const startAuctionTimer = () => {
                     // Avslut
                     if (now >= end) {
                         item.status = "ended";
+
+                        if (item.highestBidId) {
+                            const winningBid = await Bid.findById(item.highestBidId);
+
+                            if (winningBid) {
+                                item.winnerUserId = winningBid.userId;
+                                const winner = await User.findById(winningBid.userId);
+                                console.log("Vinnare:", winner?.username ?? "okänd användare");
+                            }
+                         } else {
+                            console.log("Ingen vinnare");
+                         }
+
                         await item.save();
 
                         console.log("Auktionen är avslutad", item._id);
