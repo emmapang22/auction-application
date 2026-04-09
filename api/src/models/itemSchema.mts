@@ -1,32 +1,18 @@
-import mongoose from "mongoose";
+import { model, Schema, type InferSchemaType } from "mongoose";
 import { bidSchema } from "./bidSchema.mjs";
+import { userSchema } from "./userSchema.mjs";
+import type { Item } from "./item.mjs";
 
-const itemSchema = new mongoose.Schema({
+const itemSchema = new Schema({
+  itemId: { type: Number, required: true },
   title: { type: String, required: true },
   description: { type: String, required: true },
   image: { type: String, required: true },
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
+  user: { type: userSchema, required: true },
   startingBid: { type: Number, required: true },
-  currentBid: { type: Number, required: true, default: 0 },
-  highestBidId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Bid",
-    required: false,
-    default: null,
-  },
-  winnerUserId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: false,
-    default: null,
-  },
+  winnerUser: { type: userSchema, required: false, default: null },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
-
   status: {
     type: String,
     enum: ["pending", "active", "ended"],
@@ -36,4 +22,21 @@ const itemSchema = new mongoose.Schema({
   bids: [bidSchema],
 });
 
-export const ItemModel = mongoose.model("Item", itemSchema);
+export const ItemModel = model("Item", itemSchema);
+
+export type ItemType = InferSchemaType<typeof itemSchema>;
+
+export const convertItemToDto = (item: ItemType): Item => {
+  return {
+    itemId: item.itemId,
+    title: item.title,
+    description: item.description,
+    image: item.image,
+    user: item.user,
+    startingBid: item.startingBid,
+    startDate: item.startDate,
+    endDate: item.endDate,
+    status: item.status,
+    bids: item.bids,
+  };
+};

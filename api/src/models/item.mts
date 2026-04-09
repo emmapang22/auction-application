@@ -1,12 +1,14 @@
 import type { BidDto } from "./bidDto.mjs";
+import type { UserDto } from "./userDto.mjs";
 
 export type Item = {
-  _id?: string;
+  itemId: number;
   title: string;
   description: string;
   image: string;
-  userId: string;
+  user: UserDto;
   startingBid: number;
+  winnerUser?: UserDto;
   startDate: Date;
   endDate: Date;
   status: "pending" | "active" | "ended";
