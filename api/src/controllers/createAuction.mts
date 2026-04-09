@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { ItemModel } from "../models/itemSchema.mjs";
 
-export const createAuction = async (req, res) => {
+export const createAuction = async (req: Request, res: Response) => {
   const { title, description, image, startingBid, startDate } = req.body;
   const userId = (req as any).user?.id;
 
@@ -13,32 +13,32 @@ export const createAuction = async (req, res) => {
     return res.status(400).json({ message: "Det saknas något!" });
   }
 
-    const parsedStartDate = new Date(startDate);
-    const parsedEndDate = new Date(Date.now() + 20000);
+  const parsedStartDate = new Date(startDate);
+  const parsedEndDate = new Date(Date.now() + 20000);
 
-    const status = Date.now() < parsedStartDate.getTime() ? "pending" : "active";
+  const status = Date.now() < parsedStartDate.getTime() ? "pending" : "active";
 
-    const itemData: {
-      title: string;
-      userId: string;
-      startingBid: number;
-      currentBid: number;
-      startDate: Date;
-      endDate: Date;
-      status: "pending" | "active";
-      description: string;
-      image: string;
-    } = {
-      title,
-      userId,
-      startingBid,
-      currentBid: startingBid,
-      startDate: parsedStartDate,
-      endDate: parsedEndDate,
-      status,
-      description,
-      image,
-    };
+  const itemData: {
+    title: string;
+    userId: string;
+    startingBid: number;
+    currentBid: number;
+    startDate: Date;
+    endDate: Date;
+    status: "pending" | "active";
+    description: string;
+    image: string;
+  } = {
+    title,
+    userId,
+    startingBid,
+    currentBid: startingBid,
+    startDate: parsedStartDate,
+    endDate: parsedEndDate,
+    status,
+    description,
+    image,
+  };
 
   const item = await ItemModel.create(itemData);
   return res.status(201).json(item);

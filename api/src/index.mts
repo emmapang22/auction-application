@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import express, { json } from "express";
+import express from "express";
 import mongoose from "mongoose";
 import { createServer } from "node:http";
 import registerRouter from "./routes/register.mjs";
@@ -8,8 +8,13 @@ import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
 import getAuctionsRouter from "./routes/getAuctionsRouter.mjs"; // Lägg till denna import
-import { startAuctionTimer } from "./utils/auctionTimer.mjs";
-import bidRoutes from "./routes/bidRoutes.mjs";
+import { bidRouter } from "./routes/bidRouter.mjs";
+import { Server } from "socket.io";
+import { ItemModel } from "./models/itemSchema.mjs";
+import type { UserDto } from "./models/userDto.mjs";
+import cookie from "cookie";
+import jwt from "jsonwebtoken";
+import type { BidDto } from "./models/bidDto.mjs";
 
 config();
 
@@ -30,9 +35,12 @@ app.use(
   }),
 );
 app.use(cookieParser());
-app.use(bidRoutes);
 
 const server = createServer(app);
+
+const array = ["hej", "då"];
+
+console.log(array[array.length - 1]);
 
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
@@ -40,12 +48,62 @@ app.use("/register", registerRouter);
 app.use("/login", loginRouter);
 app.use(getAuctionsRouter); // Lägg till denna användning
 app.use(auctionRoutes);
+app.use("/item", bidRouter);
 
+const io = new Server(server, {
+  cors: { origin: "http://localhost:5173", credentials: true },
+  cookie: true,
+});
+
+io.on("connection", async (socket) => {
+  console.log("Användaren är ansluten", socket.id);
+
+  const auctions = await ItemModel.find();
+
+  socket.emit("auctionItems", auctions);
+
+  socket.on("enterAuction", async (itemId: string) => {
+    socket.join(itemId);
+
+    const bidHistory = await ItemModel.findOne({ itemId: itemId });
+
+    if (bidHistory) {
+      socket.emit("bidHistory", bidHistory.bids);
+    }
+  });
+
+  socket.on("createBid", async (bid: BidDto, itemId: string) => {
+    const cookies = cookie.parse(socket.handshake.headers.cookie || "");
+
+    const loginCookie = cookies.login;
+
+    if (!loginCookie) {
+      return console.error("Användaren måste vara inloggad för att lägga bud");
+    }
+
+    const foundAuction = await ItemModel.findOne({ itemId: itemId });
+
+    if (!foundAuction) {
+      throw new Error(`Kunde inte hitta auktionen med id: ${itemId}`);
+    }
+
+    if (foundAuction && loginCookie) {
+      const userDto = jwt.decode(loginCookie) as UserDto;
+
+      bid.userId = userDto.username;
+
+      foundAuction.bids.push(bid);
+
+      await foundAuction.save();
+    }
+
+    io.to(bid.itemId).emit("newBid", bid);
+  });
+});
 
 server.listen(PORT, async () => {
   try {
     await mongoose.connect(MONGO_URL);
-    startAuctionTimer();
     console.log("API:et rullar på port:", PORT);
   } catch (error) {
     console.error("Kunde inte ansluta till databasen:", error);

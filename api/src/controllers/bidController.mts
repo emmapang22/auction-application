@@ -1,54 +1,53 @@
-import type { Request, Response } from "express";
 import { ItemModel } from "../models/itemSchema.mjs";
 import { Bid } from "../models/bidSchema.mjs";
+import type { BidDto } from "../models/bidDto.mjs";
+import { minimumBidOffer } from "../utils/minimumbidOffer.mjs";
 
-export const placeBid = async (req: Request, res: Response) => {
-    try {
-        const { itemId, userId, amount } = req.body;
+export const getItem = async (id: string) => {
+  return await ItemModel.findOne({ itemId: +id });
+};
 
-        if (!itemId || !userId || !amount) {
-            return res.status(400).json({ message: "Saknar data" });
-        }
+export const createBid = async (bid: BidDto) => {
+  const newBid: BidDto = {
+    itemId: bid.itemId,
+    userId: bid.userId,
+    amount: bid.amount,
+    createdAt: new Date(),
+  };
 
-        const item = await ItemModel.findById(itemId);
+  const auction = await ItemModel.findOne({ itemId: bid.itemId });
 
-        if (!item) {
-            return res.status(400).json({message: "Auktion finns ej"});
-        }
+  if (!auction) {
+    throw new Error("Hittade ingen auktion med det angivna id");
+  }
 
-        if (item.status !== "active") {
-            return res.status(400).json({message: "Auktion ej aktiv"});
-        }
+  if (auction.status !== "active") {
+    throw new Error("Auktion ej aktiv");
+  }
 
-          if (item.userId.toString() === userId) {
-            return res.status(400).json({message: "Kan ej buda på egen auktion"});
-        }
+  if (auction.userId.toString() === bid.userId) {
+    throw new Error("Kan ej buda på egen auktion");
+  }
 
-          if (amount <= item.currentBid) {
-            return res.status(400).json({message: "Budet måste vara högre"});
-        }
+  const latestBid = auction.bids[auction.bids.length - 1];
 
-        const bid = await Bid.create({
-            itemId,
-            userId,
-            amount,
-        });
+  if (latestBid) {
+    const currentBid = latestBid.amount;
 
-        item.currentBid = amount;
-        item.highestBidId = bid._id;
+    minimumBidOffer(currentBid, bid.amount);
+  }
 
-        // Startar om timern
-        item.endDate = new Date(Date.now() + 20000);
+  const createdBid = await Bid.create(newBid);
 
-        await item.save();
+  // Startar om timern
+  auction.endDate = new Date(Date.now() + 20000);
 
-        return res.status(201).json({
-            message: "Bud lagt",
-            bid,
-            item,
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({message: "Kunde inte lägga bud"});
-    } 
+  await auction.save();
+
+  return {
+    itemId: createdBid.itemId.toString(),
+    userId: createdBid.userId.toString(),
+    amount: createdBid.amount,
+    createdAt: createdBid.createdAt,
+  } satisfies BidDto;
 };

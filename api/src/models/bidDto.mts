@@ -1,4 +1,4 @@
-export type Bid = {
+export type BidDto = {
   _id?: string;
   itemId: string;
   userId: string;

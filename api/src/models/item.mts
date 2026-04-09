@@ -1,3 +1,5 @@
+import type { BidDto } from "./bidDto.mjs";
+
 export type Item = {
   _id?: string;
   title: string;
@@ -5,9 +7,8 @@ export type Item = {
   image: string;
   userId: string;
   startingBid: number;
-  currentBid: number;
-  highestBidId?: string;
   startDate: Date;
   endDate: Date;
   status: "pending" | "active" | "ended";
+  bids: BidDto[];
 };
