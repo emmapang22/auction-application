@@ -1,46 +1,43 @@
-import type { Response } from "express";
-import { ItemModel } from "../models/itemSchema.mjs";
-import type { AuthRequest } from "../models/auth.js";
+import type { CreateAuctionRequest } from "../models/requests/createAuctionRequest.mjs";
+import type { Item } from "../models/item.mjs";
+import User from "../models/userSchema.mjs";
+import { convertItemToDto, ItemModel } from "../models/itemSchema.mjs";
 
-export const createAuction = async (req: AuthRequest, res: Response) => {
-  const { title, description, image, startingBid, startDate } = req.body;
-  const userId = req.user?.id;
+export const getAuctions = async () => {
+  const auctionsFromDb = await ItemModel.find();
 
-  if (!userId) {
-    return res.status(401).json({ message: "Ej inloggad" });
-  }
+  return auctionsFromDb.map((auctionsFromDb) =>
+    convertItemToDto(auctionsFromDb),
+  );
+};
 
-  if (!title || !description || !image || !startingBid || !startDate) {
-    return res.status(400).json({ message: "Det saknas något!" });
-  }
+export const createAuction = async (item: CreateAuctionRequest) => {
+  const parsedStartDate = new Date(item.startDate);
 
-  const parsedStartDate = new Date(startDate);
   const parsedEndDate = new Date(Date.now() + 20000);
 
   const status = Date.now() < parsedStartDate.getTime() ? "pending" : "active";
 
-  const itemData: {
-    title: string;
-    userId: string;
-    startingBid: number;
-    currentBid: number;
-    startDate: Date;
-    endDate: Date;
-    status: "pending" | "active";
-    description: string;
-    image: string;
-  } = {
-    title,
-    userId,
-    startingBid,
-    currentBid: startingBid,
+  const user = await User.findOne({ userId: +item.userId });
+
+  if (!user) {
+    throw new Error("Ingen användare hittades med det angivna id");
+  }
+
+  const theItem: Item = {
+    itemId: Date.now(),
+    title: item.title,
+    description: item.description,
+    image: item.image,
+    user: user,
+    startingBid: item.startingBid,
     startDate: parsedStartDate,
     endDate: parsedEndDate,
-    status,
-    description,
-    image,
+    status: status,
+    bids: [],
   };
 
-  const item = await ItemModel.create(itemData);
-  return res.status(201).json(item);
+  const newItem = await ItemModel.create(theItem);
+
+  return convertItemToDto(newItem);
 };
