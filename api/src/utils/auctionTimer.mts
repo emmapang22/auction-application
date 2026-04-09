@@ -20,7 +20,7 @@ export const startAuctionTimer = () => {
           item.endDate = new Date(Date.now() + 20000);
           await item.save();
 
-          console.log("Auktionen startad:", item._id);
+          console.log("Auktionen startad:", item.itemId);
           continue;
         }
 
@@ -28,27 +28,37 @@ export const startAuctionTimer = () => {
         if (item.status === "active") {
           const secondsLeft = Math.max(0, Math.ceil((end - now) / 1000));
 
-          console.log("Auktion", item._id, "Sekunder kvar:", secondsLeft);
+          console.log("Auktion", item.itemId, "Sekunder kvar:", secondsLeft);
 
           // Avslut
           if (now >= end) {
             item.status = "ended";
 
-            if (item.highestBidId) {
-              const winningBid = await Bid.findById(item.highestBidId);
+            const highestBid = item.bids[item.bids.length - 1];
+
+            if (highestBid) {
+              const winningBid = await Bid.findOne({
+                bidId: highestBid.bidId,
+              });
 
               if (winningBid) {
-                item.winnerUserId = winningBid.userId;
-                const winner = await User.findById(winningBid.userId);
+                const winner = await User.findOne({
+                  userId: winningBid.user.userId,
+                });
+
+                if (winner) {
+                  item.winnerUser = winner;
+                }
+
                 console.log("Vinnare:", winner?.username ?? "okänd användare");
+              } else {
+                console.log("Ingen vinnare");
               }
-            } else {
-              console.log("Ingen vinnare");
             }
 
             await item.save();
 
-            console.log("Auktionen är avslutad", item._id);
+            console.log("Auktionen är avslutad", item.itemId);
           }
         }
       }
