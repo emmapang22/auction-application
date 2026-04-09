@@ -15,7 +15,7 @@ import jwt from "jsonwebtoken";
 import type { BidDto } from "./models/bidDto.mjs";
 import type { Item } from "./models/item.mjs";
 import { authenticate } from "./middleware/authenticate.mjs";
-import auctionRouter from "./routes/getAuctionsRouter.mjs";
+import auctionRouter from "./routes/auctionRouter.mjs";
 
 config();
 

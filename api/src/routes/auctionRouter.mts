@@ -2,7 +2,10 @@ import { Router } from "express";
 import { startAuctionTimer } from "../utils/auctionTimer.mjs";
 import type { CreateAuctionRequest } from "../models/requests/createAuctionRequest.mjs";
 import type { Item } from "../models/item.mjs";
-import { createAuction, getAuctions } from "../controllers/createAuction.mjs";
+import {
+  createAuction,
+  getAuctions,
+} from "../controllers/auctionController.mjs";
 
 const auctionRouter = Router();
 
