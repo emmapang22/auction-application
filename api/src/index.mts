@@ -6,8 +6,6 @@ import registerRouter from "./routes/register.mjs";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
-import auctionRoutes from "./routes/auctionRoutes.mjs";
-import getAuctionsRouter from "./routes/getAuctionsRouter.mjs"; // Lägg till denna import
 import { bidRouter } from "./routes/bidRouter.mjs";
 import { Server } from "socket.io";
 import { ItemModel } from "./models/itemSchema.mjs";
@@ -15,6 +13,9 @@ import type { UserDto } from "./models/userDto.mjs";
 import cookie from "cookie";
 import jwt from "jsonwebtoken";
 import type { BidDto } from "./models/bidDto.mjs";
+import type { Item } from "./models/item.mjs";
+import { authenticate } from "./middleware/authenticate.mjs";
+import auctionRouter from "./routes/getAuctionsRouter.mjs";
 
 config();
 
@@ -42,8 +43,8 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
-app.use(getAuctionsRouter);
-app.use(auctionRoutes);
+app.use(authenticate);
+app.use("/auction", auctionRouter);
 app.use("/item", bidRouter);
 
 const io = new Server(server, {
@@ -54,14 +55,16 @@ const io = new Server(server, {
 io.on("connection", async (socket) => {
   console.log("Användaren är ansluten", socket.id);
 
-  const auctions = await ItemModel.find();
+  const auctions: Item[] = await ItemModel.find();
 
-  socket.emit("auctionItems", auctions);
+  const items = auctions.map((item) => item.itemId);
+
+  socket.emit("auctionItems", items);
 
   socket.on("enterAuction", async (itemId: string) => {
     socket.join(itemId);
 
-    const bidHistory = await ItemModel.findOne({ itemId: itemId });
+    const bidHistory = await ItemModel.findOne({ itemId: +itemId });
 
     if (bidHistory) {
       socket.emit("bidHistory", bidHistory.bids);
@@ -77,23 +80,23 @@ io.on("connection", async (socket) => {
       return console.error("Användaren måste vara inloggad för att lägga bud");
     }
 
-    const foundAuction = await ItemModel.findOne({ itemId: itemId });
+    const foundAuction = await ItemModel.findOne({ itemId: +itemId });
 
     if (!foundAuction) {
-      throw new Error(`Kunde inte hitta auktionen med id: ${itemId}`);
+      throw new Error(`Kunde inte hitta auktionen med id: ${+itemId}`);
     }
 
     if (foundAuction && loginCookie) {
       const userDto = jwt.decode(loginCookie) as UserDto;
 
-      bid.userId = userDto.username;
+      bid.user.userId = userDto.userId;
 
       foundAuction.bids.push(bid);
 
       await foundAuction.save();
     }
 
-    io.to(bid.itemId).emit("newBid", bid);
+    io.to(itemId).emit("newBid", bid);
   });
 });
 
