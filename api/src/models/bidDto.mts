@@ -1,7 +1,9 @@
+import type { UserDto } from "./userDto.mjs";
+
 export type BidDto = {
-  _id?: string;
-  itemId: string;
-  userId: string;
+  bidId: number;
+  itemId: number;
+  user: UserDto;
   amount: number;
-  createdAt?: Date;
+  createdAt: Date;
 };
