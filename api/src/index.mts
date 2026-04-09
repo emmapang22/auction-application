@@ -38,15 +38,11 @@ app.use(cookieParser());
 
 const server = createServer(app);
 
-const array = ["hej", "då"];
-
-console.log(array[array.length - 1]);
-
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
-app.use(getAuctionsRouter); // Lägg till denna användning
+app.use(getAuctionsRouter);
 app.use(auctionRoutes);
 app.use("/item", bidRouter);
 

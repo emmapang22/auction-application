@@ -1,9 +1,10 @@
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { ItemModel } from "../models/itemSchema.mjs";
+import type { AuthRequest } from "../models/auth.js";
 
-export const createAuction = async (req: Request, res: Response) => {
+export const createAuction = async (req: AuthRequest, res: Response) => {
   const { title, description, image, startingBid, startDate } = req.body;
-  const userId = (req as any).user?.id;
+  const userId = req.user?.id;
 
   if (!userId) {
     return res.status(401).json({ message: "Ej inloggad" });
