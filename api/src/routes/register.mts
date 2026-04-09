@@ -1,8 +1,26 @@
 import express from "express";
 import type { RegisterRequest } from "../models/requests/registerRequest.mjs";
-import { createUser } from "../controllers/registerController.mjs";
+import { createUser, getUsers } from "../controllers/registerController.mjs";
+import type { UserDto } from "../models/userDto.mjs";
 
 const registerRouter = express.Router();
+
+registerRouter.get("/", async (req, res) => {
+  try {
+    const users: UserDto[] = await getUsers();
+
+    if (!users) {
+      return res
+        .status(404)
+        .json({ message: "No users found in the database" });
+    }
+
+    res.status(200).json(users);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error });
+  }
+});
 
 registerRouter.post("/", async (req, res) => {
   try {
@@ -36,7 +54,7 @@ registerRouter.post("/", async (req, res) => {
         .json({ message: "Password must contsin at least 6 characters" });
     }
 
-    const userDto = await createUser({ username, email, password });
+    const userDto: UserDto = await createUser({ username, email, password });
 
     return res.status(201).json(userDto);
   } catch (error) {

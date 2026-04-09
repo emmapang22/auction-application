@@ -1,5 +1,5 @@
 export type UserDto = {
-  id: string;
+  userId: number;
   username: string;
   email: string;
 };
