@@ -7,7 +7,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import loginRouter from "./routes/loginRouter.mjs";
 import auctionRoutes from "./routes/auctionRoutes.mjs";
-import getAuctionsRouter from "./routes/getAuctionsRouter.mjs"; // Lägg till denna import
+import getAuctionsRouter from "./routes/getAuctionsRouter.mjs";
 
 config();
 
@@ -31,7 +31,7 @@ app.use(cookieParser());
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
-app.use(getAuctionsRouter); // Lägg till denna användning
+app.use(getAuctionsRouter);
 app.use(auctionRoutes);
 
 const server = createServer(app);
