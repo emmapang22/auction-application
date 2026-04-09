@@ -1,6 +1,7 @@
 import express from "express";
 import type { BidDto } from "../models/bidDto.mjs";
 import { createBid, getItem } from "../controllers/bidController.mjs";
+import type { BidRequest } from "../models/bidRequest.mjs";
 
 export const bidRouter = express.Router();
 
@@ -33,7 +34,7 @@ bidRouter.post("/:itemId", async (req, res) => {
         .json({ message: "itemId, userId eller amount saknas" });
     }
 
-    const bid: BidDto = { itemId, userId, amount };
+    const bid: BidRequest = { itemId, userId, amount };
 
     const newBid: BidDto = await createBid(bid);
 
