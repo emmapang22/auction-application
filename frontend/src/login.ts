@@ -1,3 +1,4 @@
+import { loginUser } from "./service/loginService";
 import "./style.css";
 
 document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
@@ -11,27 +12,13 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
     document.getElementById("password") as HTMLInputElement
   ).value.trim();
 
-  const loginErrorMsg = document.getElementById("loginErrorMsg");
+  const loginErrorMsg = document.getElementById("loginErrorMsg") as HTMLElement;
 
-  const response = await fetch("http://localhost:3000/login", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ username, password }),
-    credentials: "include",
-  });
+  const data = await loginUser(username, password);
 
-  if (!response.ok) {
-    console.error("Could not login");
-
-    if (loginErrorMsg) {
-      loginErrorMsg.textContent =
-        "Felaktigt användarnamn eller lösenord. Vänligen försök igen eller skapa nytt konto.";
-    }
-
-    return;
-  } else {
-    location.href = "../index.html";
+  if (data.message) {
+    return (loginErrorMsg.textContent = data.message);
   }
+
+  location.href = "/";
 });
