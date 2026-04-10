@@ -2,6 +2,8 @@ import { ItemModel } from "../models/itemSchema.mjs";
 import { Bid } from "../models/bidSchema.mjs";
 import User from "../models/userSchema.mjs";
 
+const TWENTY_SECONDS = 20000;
+
 export const startAuctionTimer = () => {
   setInterval(async () => {
     try {
@@ -17,7 +19,7 @@ export const startAuctionTimer = () => {
         // Starta auktionen
         if (item.status === "pending" && now >= start) {
           item.status = "active";
-          item.endDate = new Date(Date.now() + 20000);
+          item.endDate = new Date(Date.now() + TWENTY_SECONDS);
           await item.save();
 
           console.log("Auktionen startad:", item.itemId);
