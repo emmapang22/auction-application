@@ -42,7 +42,9 @@ export const createBid = async (bid: BidRequest) => {
 
   if (latestBid) {
     const currentBid = latestBid.amount;
-
+    minimumBidOffer(currentBid, +bid.amount);
+  } else {
+    const currentBid = auction.startingBid;
     minimumBidOffer(currentBid, +bid.amount);
   }
 

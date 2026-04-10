@@ -6,7 +6,7 @@ const INCREASE_WITH_TWENTY_KR = 20;
 const INCREASE_WITH_FIFTY_KR = 50;
 const INCREASE_WITH_HUNDRED_KR = 100;
 
-export const minimumBidOffer = async (
+export const minimumBidOffer = (
   currentBidInKr: number,
   placedBidInKr: number,
 ) => {
@@ -42,7 +42,7 @@ export const minimumBidOffer = async (
       calculateMinimumBidOffer(bidOffer, INCREASE_WITH_HUNDRED_KR);
     }
   } catch (error) {
-    console.error("Någonting blev fel med budet", error);
+    throw error;
   }
 };
 

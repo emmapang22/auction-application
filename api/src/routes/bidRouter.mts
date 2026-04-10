@@ -41,6 +41,11 @@ bidRouter.post("/:itemId", async (req, res) => {
     res.status(201).json(newBid);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: error });
+    res.status(400).json({
+      message:
+        error instanceof Error
+          ? error.message
+          : "Budet uppnår inte alla förväntade krav",
+    });
   }
 });
