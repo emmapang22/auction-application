@@ -95,8 +95,12 @@ button:focus-visible {
 }
 
 #registerSuccessMsg {
- text-align: center;
- margin-top: 10px;
- font-size: 16px;
- color: yellow;
+  text-align: center;
+  margin-top: 10px;
+  font-size: 16px;
+  color: yellow;
+}
+
+.hidden {
+  display: none;
 }
