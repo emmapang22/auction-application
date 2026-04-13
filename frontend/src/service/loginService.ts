@@ -1,17 +1,3 @@
-export const getLoggedInUser = async (userId: string) => {
-  try {
-    const response = await fetch(`http://localhost:3000/login/${userId}`);
-
-    const data = await response.json();
-
-    return data;
-  } catch (error) {
-    console.error("Kunde inte hämta användaren från api");
-
-    return null;
-  }
-};
-
 export const loginUser = async (username: string, password: string) => {
   try {
     const response = await fetch("http://localhost:3000/login", {

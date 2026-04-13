@@ -1,10 +1,34 @@
 import type { Bid } from "../models/bid";
+import { getUser } from "../service/userService";
 
-export const createBidHtml = (bid: Bid) => {
-  const itemContainer = document.getElementById("bidHistory");
+export const createBidHtml = async (bid: Bid) => {
+  const bidHistory = document.getElementById("bidHistory") as HTMLElement;
 
-  const user = document.createElement("p");
-  user.textContent = `${bid.amount}`;
+  const bidTable = document.getElementById("bidHistoryTable") as HTMLElement;
 
-  itemContainer?.append(user);
+  const tableRow = document.createElement("tr");
+
+  const amountData = document.createElement("td");
+  amountData.textContent = `${bid.amount} kr`;
+
+  const user = await getUser(bid.userId.toString());
+
+  const bidUserData = document.createElement("td");
+  bidUserData.textContent = `@${user.username}`;
+
+  const time = new Date(bid.createdAt);
+
+  const hours = time.getHours().toString().padStart(2, "0");
+  const minutes = time.getMinutes().toString().padStart(2, "0");
+  const seconds = time.getSeconds().toString().padStart(2, "0");
+
+  const timestampData = document.createElement("td");
+  timestampData.textContent = `${hours}:${minutes}:${seconds}`;
+
+  // const user = document.createElement("p");
+  // user.textContent = `${bid.amount}`;
+
+  tableRow.append(amountData, bidUserData, timestampData);
+  bidTable?.append(tableRow);
+  bidHistory?.append(bidTable);
 };

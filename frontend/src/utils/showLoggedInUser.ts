@@ -1,4 +1,4 @@
-import { getLoggedInUser } from "../service/loginService";
+import { getUser } from "../service/userService";
 
 export const showLoggedInUser = async () => {
   const loginBtn = document.getElementById("loginBtn") as HTMLButtonElement;
@@ -13,16 +13,16 @@ export const showLoggedInUser = async () => {
   ) as HTMLButtonElement;
   const logOutBtn = document.getElementById("logOutBtn") as HTMLButtonElement;
 
-  const app = document.getElementById("app");
+  const header = document.getElementById("header");
 
   const userId = localStorage.getItem("userId");
 
   if (userId) {
-    const user = await getLoggedInUser(userId);
+    const user = await getUser(userId);
 
     const username = document.createElement("p");
     username.textContent = `Hej ${user.username}`;
-    app?.appendChild(username);
+    header?.appendChild(username);
 
     loginBtn.classList.toggle("hidden");
     registerBtn.classList.toggle("hidden");
