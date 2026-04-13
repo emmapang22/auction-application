@@ -21,7 +21,7 @@ export const createAuction = async (item: CreateAuctionRequest) => {
   const user = await User.findOne({ userId: +item.userId });
 
   if (!user) {
-    throw new Error("Ingen användare hittades med det angivna id");
+    throw new Error("Ingen användare hittades med det angivna id:t");
   }
 
   const theItem: Item = {
@@ -29,7 +29,7 @@ export const createAuction = async (item: CreateAuctionRequest) => {
     title: item.title,
     description: item.description,
     image: item.image,
-    user: user,
+    userId: +item.userId,
     startingBid: item.startingBid,
     startDate: parsedStartDate,
     endDate: parsedEndDate,

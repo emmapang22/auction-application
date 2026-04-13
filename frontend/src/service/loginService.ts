@@ -16,9 +16,7 @@ export const loginUser = async (username: string, password: string) => {
   try {
     const response = await fetch("http://localhost:3000/login", {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ username, password }),
       credentials: "include",
     });

@@ -9,4 +9,8 @@ document.getElementById("registerBtn")?.addEventListener("click", () => {
   location.href = "../registerForm.html";
 });
 
+document.getElementById("createAuctionBtn")?.addEventListener("click", () => {
+  location.href = "/createauction";
+});
+
 showLoggedInUser();

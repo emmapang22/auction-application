@@ -1,6 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { bidSchema } from "./bidSchema.mjs";
-import { userSchema } from "./userSchema.mjs";
 import type { Item } from "./item.mjs";
 
 const itemSchema = new Schema({
@@ -8,9 +7,9 @@ const itemSchema = new Schema({
   title: { type: String, required: true },
   description: { type: String, required: true },
   image: { type: String, required: true },
-  user: { type: userSchema, required: true },
+  userId: { type: Number, required: true },
   startingBid: { type: Number, required: true },
-  winnerUser: { type: userSchema, required: false, default: null },
+  winnerUser: { type: Number, required: false, default: null },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
   status: {
@@ -32,7 +31,7 @@ export const convertItemToDto = (item: ItemType): Item => {
     title: item.title,
     description: item.description,
     image: item.image,
-    user: item.user,
+    userId: item.userId,
     startingBid: item.startingBid,
     startDate: item.startDate,
     endDate: item.endDate,

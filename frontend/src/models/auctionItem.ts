@@ -1,16 +1,7 @@
-export type Item = {
-  _id?: string;
+export type auctionItem = {
   title: string;
   description: string;
   image: string;
-  userId:
-    | string
-    | {
-        username: string;
-      };
-  startingBid: number;
-  currentBid: number;
-  highestBidId?: string;
-  startDate: Date;
-  status: "active" | "ended";
+  startingBid: string;
+  startDate: string;
 };

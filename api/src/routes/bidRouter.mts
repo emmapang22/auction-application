@@ -1,7 +1,7 @@
 import express from "express";
 import type { BidDto } from "../models/bidDto.mjs";
 import { createBid, getItem } from "../controllers/bidController.mjs";
-import type { BidRequest } from "../models/bidRequest.mjs";
+import type { BidRequest } from "../models/requests/bidRequest.mjs";
 
 export const bidRouter = express.Router();
 
@@ -12,6 +12,7 @@ bidRouter.get("/:itemId", async (req, res) => {
     const foundItem = await getItem(itemId);
 
     if (!foundItem) {
+      console.error("Ingen auktion matchade med id");
       return res
         .status(404)
         .json({ message: `Ingen auktion matchade med id: ${itemId}` });

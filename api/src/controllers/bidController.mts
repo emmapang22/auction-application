@@ -2,7 +2,7 @@ import { ItemModel } from "../models/itemSchema.mjs";
 import { Bid, convertBidToDto } from "../models/bidSchema.mjs";
 import type { BidDto } from "../models/bidDto.mjs";
 import { minimumBidOffer } from "../utils/minimumbidOffer.mjs";
-import type { BidRequest } from "../models/bidRequest.mjs";
+import type { BidRequest } from "../models/requests/bidRequest.mjs";
 import User from "../models/userSchema.mjs";
 
 export const getItem = async (id: string) => {
@@ -19,7 +19,7 @@ export const createBid = async (bid: BidRequest) => {
   const newBid: BidDto = {
     bidId: Date.now(),
     itemId: +bid.itemId,
-    user: user,
+    userId: +bid.userId,
     amount: +bid.amount,
     createdAt: new Date(),
   };
@@ -34,7 +34,7 @@ export const createBid = async (bid: BidRequest) => {
     throw new Error("Auktion ej aktiv");
   }
 
-  if (auction.user.userId === +bid.userId) {
+  if (auction.userId === +bid.userId) {
     throw new Error("Kan ej buda på egen auktion");
   }
 

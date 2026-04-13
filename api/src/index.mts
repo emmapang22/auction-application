@@ -41,7 +41,7 @@ const server = createServer(app);
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
-app.use(authenticate);
+// app.use(authenticate);
 app.use("/auction", auctionRouter);
 app.use("/item", bidRouter);
 
@@ -55,14 +55,24 @@ io.on("connection", async (socket) => {
 
   const auctions: Item[] = await ItemModel.find();
 
-  const items = auctions.map((item) => item.itemId);
+  // const items = auctions.map((item) => item.itemId);
 
-  socket.emit("auctionItems", items);
+  socket.emit("auctionItems", auctions);
 
-  socket.on("enterAuction", async (itemId: string) => {
-    socket.join(itemId);
+  socket.on("getItem", async (itemId: string) => {
+    const item = await ItemModel.findOne({ itemId: +itemId });
 
-    const bidHistory = await ItemModel.findOne({ itemId: +itemId });
+    if (!item) {
+      console.error("Ingen auktion med det id:t");
+    }
+
+    socket.emit("itemData", item);
+  });
+
+  socket.on("joinRoom", async (room: string) => {
+    socket.join(room);
+
+    const bidHistory = await ItemModel.findOne({ itemId: +room });
 
     if (bidHistory) {
       socket.emit("bidHistory", bidHistory.bids);
@@ -87,7 +97,7 @@ io.on("connection", async (socket) => {
     if (foundAuction && loginCookie) {
       const userDto = jwt.decode(loginCookie) as UserDto;
 
-      bid.user.userId = userDto.userId;
+      bid.userId = userDto.userId;
 
       foundAuction.bids.push(bid);
 

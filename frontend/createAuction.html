@@ -11,27 +11,27 @@
     <form id="auctionForm">
       <label>
         Rubrik
-        <input type="text" id="title" required minlength="12" maxlength="500" />
+        <input type="text" id="title" minlength="4" maxlength="50" />
       </label>
 
       <label>
         Beskrivning
-        <textarea id="description" required maxlength="1000"></textarea>
+        <textarea id="description" maxlength="1000"></textarea>
       </label>
 
       <label>
         Bild-url
-        <input type="url" id="image" required />
+        <input type="url" id="image" />
       </label>
 
       <label>
         Utropspris
-        <input type="number" id="startingBid" required min="1" />
+        <input type="number" id="startingBid" min="1" />
       </label>
 
       <label>
         Startdatum och tid
-        <input type="datetime-local" id="startDateTime" required />
+        <input type="datetime-local" id="startDateTime" />
       </label>
 
       <button type="submit">Skapa auktion</button>

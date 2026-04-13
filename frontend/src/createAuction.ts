@@ -1,59 +1,83 @@
-const form = document.getElementById("auctionForm") as HTMLFormElement | null;
-if (!form) throw new Error("Formuläret hittades inte.");
+import type { auctionItem } from "./models/auctionItem";
+import { createAuction } from "./service/auctionService";
+import "./style.css";
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+document
+  .getElementById("auctionForm")
+  ?.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  const title = (
-    document.getElementById("title") as HTMLInputElement
-  ).value.trim();
-  const description = (
-    document.getElementById("description") as HTMLTextAreaElement
-  ).value.trim();
-  const image = (
-    document.getElementById("image") as HTMLInputElement
-  ).value.trim();
-  const startingBid = Number(
-    (document.getElementById("startingBid") as HTMLInputElement).value,
-  );
-  const startDate = (
-    document.getElementById("startDateTime") as HTMLInputElement
-  ).value;
+    const title = (
+      document.getElementById("title") as HTMLInputElement
+    ).value.trim();
 
-  if (!title || !description || !image || !startDate || isNaN(startingBid)) {
-    alert("Fyll i alla fält först.");
-    return;
-  }
+    const description = (
+      document.getElementById("description") as HTMLTextAreaElement
+    ).value.trim();
 
-  const body = {
-    title,
-    description,
-    image,
-    startingBid,
-    startDate,
-  };
+    const image = (
+      document.getElementById("image") as HTMLInputElement
+    ).value.trim();
 
-  try {
-    const response = await fetch("http://localhost:3000/auctions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(body),
-    });
+    const startingBid = (
+      document.getElementById("startingBid") as HTMLInputElement
+    ).value;
 
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      const message = data?.message || response.statusText;
-      alert("Kunde inte skapa auktionen: " + message);
+    const startDate = (
+      document.getElementById("startDateTime") as HTMLInputElement
+    ).value;
+
+    if (!title && !description && !image && !startDate && !+startingBid) {
+      alert("Fyll i alla fält för att skapa en auktion");
       return;
     }
 
-    const createdAuction = await response.json();
-    alert("Auktion skapad!");
-    console.log("Skapad auktion:", createdAuction);
-    form.reset();
-  } catch (error) {
-    alert("Något gick fel vid anropet.");
-    console.error(error);
-  }
-});
+    if (title === "" || title.length < 4) {
+      alert("Rubriken måste vara minst 4 karaktärer");
+      return;
+    }
+
+    if (!description) {
+      alert("Skriv en beskrivning för produkten");
+      return;
+    }
+
+    if (description.length > 500) {
+      alert("Beskrivningen ska vara max 500 karaktärer");
+      return;
+    }
+
+    if (!image) {
+      alert("Lägg till en bild-url");
+      return;
+    }
+
+    if (!startDate) {
+      alert("Lägg till startdatumet för auktionen");
+      return;
+    }
+
+    if (startingBid === "" || +startingBid <= 0) {
+      alert("Utropspriset måste vara mer än 0 kr");
+      return;
+    }
+
+    const item: auctionItem = {
+      title,
+      description,
+      image,
+      startingBid,
+      startDate,
+    };
+
+    const userId = localStorage.getItem("userId");
+
+    if (!userId) {
+      console.error("There's no userId in localStorage");
+      return;
+    }
+
+    await createAuction(item, userId);
+
+    location.href = "/";
+  });

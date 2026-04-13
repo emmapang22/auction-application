@@ -1,11 +1,10 @@
 import mongoose, { type InferSchemaType } from "mongoose";
 import type { BidDto } from "./bidDto.mjs";
-import { userSchema } from "./userSchema.mjs";
 
 export const bidSchema = new mongoose.Schema({
   bidId: { type: Number, required: true },
   itemId: { type: Number, required: true },
-  user: { type: userSchema, required: true },
+  userId: { type: Number, required: true },
   amount: { type: Number, required: true },
   createdAt: { type: Date, required: true, default: Date.now },
 });
@@ -18,7 +17,7 @@ export const convertBidToDto = (bid: BidType): BidDto => {
   return {
     bidId: bid.bidId,
     itemId: bid.itemId,
-    user: bid.user,
+    userId: bid.userId,
     amount: bid.amount,
     createdAt: bid.createdAt,
   } satisfies BidDto;
