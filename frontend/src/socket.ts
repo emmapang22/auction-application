@@ -16,18 +16,9 @@ socket.on("connect", () => {
     // const auctions: Item[] = await getAllAuctions();
 
     items.forEach((item) => {
-      socket.emit("joinRoom", itemId);
       const auctionCard = createAuctionCard(item);
       auctionsContainer?.appendChild(auctionCard);
     });
-  });
-});
-
-socket.on("bidHistory", (bids: Bid[]) => {
-  console.log("bidhistory", bids);
-
-  bids.forEach((bid) => {
-    createBidHtml(bid);
   });
 });
 
@@ -39,3 +30,13 @@ if (itemId) {
   const item: Item = await getSpecificItem(itemId);
   createItemHtml(item);
 }
+
+socket.emit("joinRoom", itemId);
+
+socket.on("bidHistory", (bids: Bid[]) => {
+  console.log("bidhistory", bids);
+
+  bids.forEach((bid) => {
+    createBidHtml(bid);
+  });
+});

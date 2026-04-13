@@ -1,7 +1,7 @@
 import type { Bid } from "../models/bid";
 
 export const createBidHtml = (bid: Bid) => {
-  const itemContainer = document.getElementById("itemContainer");
+  const itemContainer = document.getElementById("bidHistory");
 
   const user = document.createElement("p");
   user.textContent = `${bid.amount}`;
