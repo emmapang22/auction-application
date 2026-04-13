@@ -2,10 +2,6 @@ import bcrypt from "bcryptjs";
 import type { LoginRequest } from "../models/requests/loginRequest.mjs";
 import User, { convertUserToDto } from "../models/userSchema.mjs";
 
-export const getLoggedInUser = async (id: string) => {
-  return await User.findOne({ userId: +id });
-};
-
 export const loginUser = async (req: LoginRequest) => {
   const foundUser = await User.findOne({ username: req.username });
 

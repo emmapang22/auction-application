@@ -2,12 +2,6 @@ import bcrypt from "bcryptjs";
 import type { RegisterRequest } from "../models/requests/registerRequest.mjs";
 import User, { convertUserToDto } from "../models/userSchema.mjs";
 
-export const getUsers = async () => {
-  const usersFromDb = await User.find();
-
-  return usersFromDb.map((usersFromDb) => convertUserToDto(usersFromDb));
-};
-
 export const createUser = async (request: RegisterRequest) => {
   const existingUser = await User.findOne({ email: request.email.trim() });
 

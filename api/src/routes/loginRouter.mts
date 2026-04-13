@@ -1,28 +1,9 @@
 import express from "express";
 import type { LoginRequest } from "../models/requests/loginRequest.mjs";
-import { getLoggedInUser, loginUser } from "../controllers/loginController.mjs";
+import { loginUser } from "../controllers/loginController.mjs";
 import jwt from "jsonwebtoken";
 
 const loginRouter = express.Router();
-
-loginRouter.get("/:userId", async (req, res) => {
-  try {
-    const { userId } = req.params;
-
-    const users = await getLoggedInUser(userId);
-
-    if (!users) {
-      return res.status(404).json({
-        message: "Ingen användare hittades i databasen med det angivna id:t",
-      });
-    }
-
-    res.status(200).json(users);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: error });
-  }
-});
 
 loginRouter.post("/", async (req, res) => {
   try {

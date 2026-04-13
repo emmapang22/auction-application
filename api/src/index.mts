@@ -16,6 +16,7 @@ import type { BidDto } from "./models/bidDto.mjs";
 import type { Item } from "./models/item.mjs";
 import { authenticate } from "./middleware/authenticate.mjs";
 import auctionRouter from "./routes/auctionRouter.mjs";
+import userRouter from "./routes/userRouter.mjs";
 
 config();
 
@@ -41,6 +42,7 @@ const server = createServer(app);
 
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
+app.use("/user", userRouter);
 // app.use(authenticate);
 app.use("/auction", auctionRouter);
 app.use("/item", bidRouter);
@@ -69,10 +71,10 @@ io.on("connection", async (socket) => {
     socket.emit("itemData", item);
   });
 
-  socket.on("joinRoom", async (room: string) => {
-    socket.join(room);
+  socket.on("joinRoom", async (itemId: string) => {
+    socket.join(itemId);
 
-    const bidHistory = await ItemModel.findOne({ itemId: +room });
+    const bidHistory = await ItemModel.findOne({ itemId: +itemId });
 
     if (bidHistory) {
       socket.emit("bidHistory", bidHistory.bids);

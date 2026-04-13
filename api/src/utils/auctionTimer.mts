@@ -45,11 +45,11 @@ export const startAuctionTimer = () => {
 
               if (winningBid) {
                 const winner = await User.findOne({
-                  userId: winningBid.user.userId,
+                  userId: winningBid.userId,
                 });
 
                 if (winner) {
-                  item.winnerUser = winner;
+                  item.winnerUser = winner.userId;
                 }
 
                 console.log("Vinnare:", winner?.username ?? "okänd användare");
