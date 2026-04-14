@@ -7,22 +7,20 @@ import { createBid, getSpecificItem } from "./service/itemService";
 import { createItemHtml } from "./utils/createItemHtml";
 import type { Bid } from "./models/bid";
 
-export const socket = io("http://localhost:3000", { withCredentials: true });
+const socket = io("http://localhost:3000", { withCredentials: true });
 
+socket.on("auctionItems", (items: Item[]) => {
+  const auctionsContainer = document.getElementById("auctionsContainer");
 
-  socket.on("auctionItems", (items: Item[]) => {
-    const auctionsContainer = document.getElementById("auctionsContainer");
+  if (!auctionsContainer) return;
 
-    if (!auctionsContainer) return;
+  auctionsContainer.innerHTML = "";
 
-    auctionsContainer.innerHTML = "";
-
-    items.forEach((item) => {
-      const auctionCard = createAuctionCard(item);
-      auctionsContainer?.appendChild(auctionCard);
-    });
+  items.forEach((item) => {
+    const auctionCard = createAuctionCard(item);
+    auctionsContainer?.appendChild(auctionCard);
   });
-
+});
 
 const itemId = localStorage.getItem("selectedItemId");
 
@@ -32,15 +30,14 @@ socket.on("connect", async () => {
   console.log("Frontend connected");
 
   if (itemId) {
-  const item: Item = await getSpecificItem(itemId);
-  await createItemHtml(item);
-  socket.emit("joinRoom", itemId);
-  console.log("Frontend joined room", itemId);
-}
+    const item: Item = await getSpecificItem(itemId);
+    await createItemHtml(item);
+    socket.emit("joinRoom", itemId);
+    console.log("Frontend joined room", itemId);
+  }
 });
 
-
-socket.on ("timerUpdate", (data) => {
+socket.on("timerUpdate", (data) => {
   const timerBox = document.getElementById(`timerBox-${data.itemId}`);
   console.log("Timer Event:", data);
   if (!timerBox) return;

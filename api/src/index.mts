@@ -9,12 +9,8 @@ import loginRouter from "./routes/loginRouter.mjs";
 import { bidRouter } from "./routes/bidRouter.mjs";
 import { Server } from "socket.io";
 import { ItemModel } from "./models/itemSchema.mjs";
-import type { UserDto } from "./models/userDto.mjs";
-import cookie from "cookie";
-import jwt from "jsonwebtoken";
 import type { BidDto } from "./models/bidDto.mjs";
 import type { Item } from "./models/item.mjs";
-import { authenticate } from "./middleware/authenticate.mjs";
 import auctionRouter from "./routes/auctionRouter.mjs";
 import userRouter from "./routes/userRouter.mjs";
 import { startAuctionTimer } from "./utils/auctionTimer.mjs";
@@ -44,7 +40,6 @@ const server = createServer(app);
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
 app.use("/user", userRouter);
-// app.use(authenticate);
 app.use("/auction", auctionRouter);
 app.use("/item", bidRouter);
 
@@ -52,7 +47,6 @@ const io = new Server(server, {
   cors: { origin: "http://localhost:5173", credentials: true },
   cookie: true,
 });
-
 
 io.on("connection", async (socket) => {
   console.log("Användaren är ansluten", socket.id);
@@ -73,7 +67,7 @@ io.on("connection", async (socket) => {
 
   socket.on("createBid", async (bid: BidDto, itemId: string) => {
     console.log("Server createBid received", bid, itemId);
-    
+
     const foundAuction = await ItemModel.findOne({ itemId: +itemId });
 
     if (!foundAuction) {

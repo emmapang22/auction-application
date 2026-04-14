@@ -25,9 +25,6 @@ export const createBidHtml = async (bid: Bid) => {
   const timestampData = document.createElement("td");
   timestampData.textContent = `${hours}:${minutes}:${seconds}`;
 
-  // const user = document.createElement("p");
-  // user.textContent = `${bid.amount}`;
-
   tableRow.append(amountData, bidUserData, timestampData);
   bidTable?.insertBefore(tableRow, bidTable.children[1]);
   bidHistory?.append(bidTable);
