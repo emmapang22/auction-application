@@ -59,16 +59,6 @@ io.on("connection", async (socket) => {
 
   socket.emit("auctionItems", auctions);
 
-  socket.on("getItem", async (itemId: string) => {
-    const item = await ItemModel.findOne({ itemId: +itemId });
-
-    if (!item) {
-      console.error("Ingen auktion med det id:t");
-    }
-
-    socket.emit("itemData", item);
-  });
-
   socket.on("joinRoom", async (itemId: string) => {
     socket.join(itemId);
 
