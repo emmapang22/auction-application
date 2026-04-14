@@ -111,3 +111,29 @@ button:focus-visible {
   text-align: center;
   margin-top: 10px;
 }
+
+.winnerOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.winnerPopup {
+  background: white;
+  color: black;
+  padding: 30px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.winnerPopup button {
+  margin-top: 20px;
+  padding: 10px 20px;
+}

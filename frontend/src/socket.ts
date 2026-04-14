@@ -51,6 +51,9 @@ socket.on ("timerUpdate", (data) => {
   const remainingSeconds = String(seconds % 60).padStart(2, "0");
 
   timerBox.textContent = `${minutes}:${remainingSeconds}`;
+  if (seconds === 0) {
+    showWinnerPopup();
+  }
 });
 
 socket.on("bidHistory", (bids: Bid[]) => {
@@ -70,6 +73,25 @@ socket.on("newBid", (bid: Bid) => {
     highestBidText.textContent = `Högsta bud: ${bid.amount} kr`;
   }
 });
+
+const showWinnerPopup = () => {
+  if (document.querySelector(".winnerOverlay")) return;
+  const overlay = document.createElement("div");
+  overlay.className = "winnerOverlay";
+
+  const popup = document.createElement("div");
+  popup.className = "winnerPopup";
+
+  const text = document.createElement("h2");
+  text.textContent = "GRATTIS DU HAR VUNNIT DENNA AUKTION!";
+
+  const button = document.createElement("button");
+  button.textContent = "Betala här!";
+
+  popup.append(text, button);
+  overlay.appendChild(popup);
+  document.body.appendChild(overlay);
+};
 
 export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
   const theBid = (document.getElementById("bidInput") as HTMLInputElement)
