@@ -104,3 +104,10 @@ button:focus-visible {
 .hidden {
   display: none;
 }
+
+.timerBox {
+  font-size: 4rem;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 10px;
+}

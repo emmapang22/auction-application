@@ -9,27 +9,49 @@ import type { Bid } from "./models/bid";
 
 export const socket = io("http://localhost:3000", { withCredentials: true });
 
-socket.on("connect", () => {
-  socket.on("auctionItems", async (items: Item[]) => {
+
+  socket.on("auctionItems", (items: Item[]) => {
     const auctionsContainer = document.getElementById("auctionsContainer");
+
+    if (!auctionsContainer) return;
+
+    auctionsContainer.innerHTML = "";
 
     items.forEach((item) => {
       const auctionCard = createAuctionCard(item);
       auctionsContainer?.appendChild(auctionCard);
     });
   });
-});
+
 
 const itemId = localStorage.getItem("selectedItemId");
 
 console.log("item id:", itemId);
 
-if (itemId) {
-  const item: Item = await getSpecificItem(itemId);
-  createItemHtml(item);
-}
+socket.on("connect", async () => {
+  console.log("Frontend connected");
 
-socket.emit("joinRoom", itemId);
+  if (itemId) {
+  const item: Item = await getSpecificItem(itemId);
+  await createItemHtml(item);
+  socket.emit("joinRoom", itemId);
+  console.log("Frontend joined room", itemId);
+}
+});
+
+
+socket.on ("timerUpdate", (data) => {
+  const timerBox = document.getElementById(`timerBox-${data.itemId}`);
+  console.log("Timer Event:", data);
+  if (!timerBox) return;
+
+  const seconds = data.secondsLeft;
+
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const remainingSeconds = String(seconds % 60).padStart(2, "0");
+
+  timerBox.textContent = `${minutes}:${remainingSeconds}`;
+});
 
 socket.on("bidHistory", (bids: Bid[]) => {
   console.log("bidhistory", bids);
@@ -40,7 +62,13 @@ socket.on("bidHistory", (bids: Bid[]) => {
 });
 
 socket.on("newBid", (bid: Bid) => {
+  console.log("Frontend recived newBid", bid);
   createBidHtml(bid);
+
+  const highestBidText = document.getElementById("highestBidText");
+  if (highestBidText) {
+    highestBidText.textContent = `Högsta bud: ${bid.amount} kr`;
+  }
 });
 
 export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
@@ -64,15 +92,7 @@ export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
     return (bidErrorMsg.textContent = data.message);
   }
 
-  const bid = {
-    bidId: Date.now(),
-    itemId: +itemId,
-    userId: +userId,
-    amount: +theBid,
-    createdAt: new Date(),
-  } satisfies Bid;
-
-  socket.emit("createBid", bid, itemId);
+  socket.emit("createBid", data, itemId);
 
   (document.getElementById("bidInput") as HTMLInputElement).value = "";
 };

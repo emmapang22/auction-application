@@ -4,7 +4,7 @@ import User from "../models/userSchema.mjs";
 
 const TWENTY_SECONDS = 20000;
 
-export const startAuctionTimer = () => {
+export const startAuctionTimer = (io: any) => {
   setInterval(async () => {
     try {
       const items = await ItemModel.find({
@@ -29,6 +29,11 @@ export const startAuctionTimer = () => {
         // nedräkning
         if (item.status === "active") {
           const secondsLeft = Math.max(0, Math.ceil((end - now) / 1000));
+
+           io.to(item.itemId.toString()).emit("timerUpdate", {
+            itemId: item.itemId,
+            secondsLeft,
+          });
 
           console.log("Auktion", item.itemId, "Sekunder kvar:", secondsLeft);
 

@@ -17,6 +17,12 @@ export const createItemHtml = async (item: Item) => {
   itemImage.src = item.image;
   itemImage.alt = item.title;
 
+  const timerBox = document.createElement("div");
+  timerBox.id = `timerBox-${item.itemId}`;
+  timerBox.className = "timerBox";
+  timerBox.textContent = "00:00";
+
+
   const itemInfoContainer = await itemInfo(item);
 
   const bidForm = createBidForm();
@@ -28,7 +34,7 @@ export const createItemHtml = async (item: Item) => {
   const bidErrorMsg = document.createElement("p");
   bidErrorMsg.id = "bidErrorMsg";
 
-  itemImageContainer.appendChild(itemImage);
+  itemImageContainer.append(itemImage, timerBox);
   itemContainer?.append(
     itemImageContainer,
     itemInfoContainer,
@@ -80,6 +86,7 @@ const itemInfo = async (item: Item) => {
   auctionStartDate.textContent = `Start: ${date}`;
 
   const highestBidText = document.createElement("p");
+  highestBidText.id = "highestBidText";
   const highestBid: Bid = item.bids[item.bids.length - 1];
   if (highestBid) {
     highestBidText.textContent = `Högsta bud: ${highestBid.amount} kr`;

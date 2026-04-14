@@ -17,6 +17,7 @@ import type { Item } from "./models/item.mjs";
 import { authenticate } from "./middleware/authenticate.mjs";
 import auctionRouter from "./routes/auctionRouter.mjs";
 import userRouter from "./routes/userRouter.mjs";
+import { startAuctionTimer } from "./utils/auctionTimer.mjs";
 
 config();
 
@@ -52,6 +53,7 @@ const io = new Server(server, {
   cookie: true,
 });
 
+
 io.on("connection", async (socket) => {
   console.log("Användaren är ansluten", socket.id);
 
@@ -70,29 +72,15 @@ io.on("connection", async (socket) => {
   });
 
   socket.on("createBid", async (bid: BidDto, itemId: string) => {
-    const cookies = cookie.parse(socket.handshake.headers.cookie || "");
-
-    const loginCookie = cookies.login;
-
-    if (!loginCookie) {
-      return console.error("Användaren måste vara inloggad för att lägga bud");
-    }
-
+    console.log("Server createBid received", bid, itemId);
+    
     const foundAuction = await ItemModel.findOne({ itemId: +itemId });
 
     if (!foundAuction) {
       throw new Error(`Kunde inte hitta auktionen med id: ${+itemId}`);
     }
 
-    if (foundAuction && loginCookie) {
-      const userDto = jwt.decode(loginCookie) as UserDto;
-
-      bid.userId = userDto.userId;
-
-      foundAuction.bids.push(bid);
-
-      await foundAuction.save();
-    }
+    console.log("server emitting newBid", bid);
 
     io.to(itemId).emit("newBid", bid);
   });
@@ -102,6 +90,7 @@ server.listen(PORT, async () => {
   try {
     await mongoose.connect(MONGO_URL);
     console.log("API:et rullar på port:", PORT);
+    startAuctionTimer(io);
   } catch (error) {
     console.error("Kunde inte ansluta till databasen:", error);
   }

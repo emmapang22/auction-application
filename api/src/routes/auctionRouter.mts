@@ -19,7 +19,6 @@ auctionRouter.get("/", async (_, res) => {
         .json({ message: "Ingen auktion fanns i databasen" });
     }
 
-    startAuctionTimer();
 
     res.status(200).json(auctions);
   } catch (error) {

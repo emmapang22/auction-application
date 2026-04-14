@@ -50,6 +50,8 @@ export const createBid = async (bid: BidRequest) => {
 
   const createdBid = await Bid.create(newBid);
 
+  auction.bids.push(newBid);
+
   // Startar om timern
   auction.endDate = new Date(Date.now() + 20000);
 
