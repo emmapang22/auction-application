@@ -57,8 +57,6 @@ io.on("connection", async (socket) => {
 
   const auctions: Item[] = await ItemModel.find();
 
-  // const items = auctions.map((item) => item.itemId);
-
   socket.emit("auctionItems", auctions);
 
   socket.on("getItem", async (itemId: string) => {

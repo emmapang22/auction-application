@@ -42,8 +42,8 @@ document
       return;
     }
 
-    if (description.length > 500) {
-      alert("Beskrivningen ska vara max 500 karaktärer");
+    if (description.length > 1000) {
+      alert("Beskrivningen ska vara max 1000 karaktärer");
       return;
     }
 
