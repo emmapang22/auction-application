@@ -1,6 +1,7 @@
 import type { Bid } from "../models/bid";
 import type { Item } from "../models/item";
 import { getUser } from "../service/userService";
+import { processForm } from "../socket";
 
 export const createItemHtml = async (item: Item) => {
   const itemContainer = document.getElementById("itemContainer");
@@ -19,9 +20,21 @@ export const createItemHtml = async (item: Item) => {
   const itemInfoContainer = await itemInfo(item);
 
   const bidForm = createBidForm();
+  bidForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    processForm(bidErrorMsg, item.itemId.toString());
+  });
+
+  const bidErrorMsg = document.createElement("p");
+  bidErrorMsg.id = "bidErrorMsg";
 
   itemImageContainer.appendChild(itemImage);
-  itemContainer?.append(itemImageContainer, itemInfoContainer, bidForm);
+  itemContainer?.append(
+    itemImageContainer,
+    itemInfoContainer,
+    bidForm,
+    bidErrorMsg,
+  );
 };
 
 const convertIsoDateToDate = (isoString: string) => {
@@ -112,9 +125,6 @@ const createBidForm = () => {
   const bidSubmitBtn = document.createElement("button");
   bidSubmitBtn.textContent = "Lägg bud";
 
-  const bidErrorMsg = document.createElement("p");
-  bidErrorMsg.id = "bidErrorMsg";
-
-  bidForm.append(bidLabel, bidInput, bidSubmitBtn, bidErrorMsg);
+  bidForm.append(bidLabel, bidInput, bidSubmitBtn);
   return bidForm;
 };

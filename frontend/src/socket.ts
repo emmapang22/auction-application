@@ -3,17 +3,15 @@ import { io } from "socket.io-client";
 import type { Item } from "./models/item";
 import { createAuctionCard } from "./utils/createAuctionCard";
 import { createBidHtml } from "./utils/createBidHtml";
-import { getSpecificItem } from "./service/itemService";
+import { createBid, getSpecificItem } from "./service/itemService";
 import { createItemHtml } from "./utils/createItemHtml";
 import type { Bid } from "./models/bid";
 
-const socket = io("http://localhost:3000", { withCredentials: true });
+export const socket = io("http://localhost:3000", { withCredentials: true });
 
 socket.on("connect", () => {
   socket.on("auctionItems", async (items: Item[]) => {
     const auctionsContainer = document.getElementById("auctionsContainer");
-
-    // const auctions: Item[] = await getAllAuctions();
 
     items.forEach((item) => {
       const auctionCard = createAuctionCard(item);
@@ -40,3 +38,41 @@ socket.on("bidHistory", (bids: Bid[]) => {
     createBidHtml(bid);
   });
 });
+
+socket.on("newBid", (bid: Bid) => {
+  createBidHtml(bid);
+});
+
+export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
+  const theBid = (document.getElementById("bidInput") as HTMLInputElement)
+    .value;
+
+  if (!theBid) {
+    return (bidErrorMsg.textContent =
+      "Du måste skriva in ett värde för att lägga ett bud");
+  }
+
+  const userId = localStorage.getItem("userId");
+
+  if (!userId) {
+    return console.error("There is no user ID in localStorage");
+  }
+
+  const data = await createBid(itemId, userId, theBid);
+
+  if (data.message) {
+    return (bidErrorMsg.textContent = data.message);
+  }
+
+  const bid = {
+    bidId: Date.now(),
+    itemId: +itemId,
+    userId: +userId,
+    amount: +theBid,
+    createdAt: new Date(),
+  } satisfies Bid;
+
+  socket.emit("createBid", bid, itemId);
+
+  (document.getElementById("bidInput") as HTMLInputElement).value = "";
+};
