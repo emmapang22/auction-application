@@ -32,6 +32,18 @@ export const createAuctionCard = (item: Item) => {
 
   const latestBid = item.bids[item.bids.length - 1];
 
+    const startDate = new Date(item.startDate);
+
+  const formattedDate = startDate.toLocaleString("sv-SE", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const startDateText = document.createElement("p");
+  startDateText.textContent = `Start: ${formattedDate}`;
+
   auctionCardDetails.append(auctionTitle, auctionPrice);
   if (latestBid) {
     const highestBidAmount = document.createElement("p");
@@ -39,6 +51,8 @@ export const createAuctionCard = (item: Item) => {
 
     auctionCardDetails.append(highestBidAmount);
   }
+
+  auctionCardDetails.append(startDateText)
   imageContainer.appendChild(image);
   auctionCard.append(imageContainer, auctionCardDetails);
   return auctionCard;

@@ -159,3 +159,56 @@ cursor: pointer;
   font-size: 20px;
   font-weight: bold;
 }
+
+#createAuctionPage {
+  background-color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+#createAuctionWrapper {
+  background-color: #d3d3d3;
+width: 420px;
+padding: 35px;
+}
+
+#auctionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#createAuctionTitle {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+#auctionForm label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+#auctionForm input,
+#auctionForm textarea {
+  padding: 8px;
+  border: none;
+  margin-top: 4px;
+}
+
+#auctionForm textarea {
+  resize: none;
+  height: 60px;
+}
+
+#submitAuctionBtn {
+  align-self: flex-end;
+  margin-top: 10px;
+  background-color: #444;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+}

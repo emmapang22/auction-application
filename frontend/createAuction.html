@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Skapa en ny auktion</title>
   </head>
-  <body>
-    <h1>Skapa auktion</h1>
+  <body id="createAuctionPage">
+    <div id="createAuctionWrapper">
+    <h1 id="createAuctionTitle">Skapa auktion</h1>
 
     <form id="auctionForm">
       <label>
@@ -34,8 +35,9 @@
         <input type="datetime-local" id="startDateTime" />
       </label>
 
-      <button type="submit">Skapa auktion</button>
+      <button id="submitAuctionBtn" type="submit">Skapa auktion</button>
     </form>
+</div>
 
     <script type="module" src="/src/createAuction.ts"></script>
   </body>
