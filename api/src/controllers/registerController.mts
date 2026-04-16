@@ -9,6 +9,14 @@ export const createUser = async (request: RegisterRequest) => {
     throw new Error("User already exists");
   }
 
+  const existingUsername = await User.findOne({
+    username: request.username.trim(),
+  });
+
+  if (existingUsername) {
+    throw new Error("Username already exists");
+  }
+
   const salt = await bcrypt.genSalt();
   const hashedPassword = await bcrypt.hash(request.password, salt);
 
