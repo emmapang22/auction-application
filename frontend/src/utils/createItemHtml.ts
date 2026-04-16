@@ -34,13 +34,33 @@ export const createItemHtml = async (item: Item) => {
   const bidErrorMsg = document.createElement("p");
   bidErrorMsg.id = "bidErrorMsg";
 
-  itemImageContainer.append(itemImage, timerBox);
-  itemContainer?.append(
-    itemImageContainer,
-    itemInfoContainer,
-    bidForm,
-    bidErrorMsg,
-  );
+const itemPageLayout = document.createElement("div");
+itemPageLayout.className = "itemPageLayout";
+
+const itemLeftColumn = document.createElement("div");
+itemLeftColumn.className = "itemLeftColumn";
+
+const itemRightColumn = document.createElement("div");
+itemRightColumn.className = "itemRightColumn";
+
+const bidSection = document.createElement("div");
+bidSection.className = "bidSection";
+
+const bidHistory = document.getElementById("bidHistory");
+
+itemImageContainer.append(itemImage,timerBox);
+
+bidSection.append(bidForm, bidErrorMsg);
+
+itemLeftColumn.append(itemImageContainer);
+itemRightColumn.append(itemInfoContainer, bidSection);
+
+if (bidHistory) {
+  itemRightColumn.append(bidHistory);
+}
+
+itemPageLayout.append(itemLeftColumn, itemRightColumn);
+itemContainer.append(itemPageLayout);
 };
 
 const convertIsoDateToDate = (isoString: string) => {
