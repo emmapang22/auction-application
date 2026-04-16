@@ -13,8 +13,6 @@ export const showLoggedInUser = async () => {
   ) as HTMLButtonElement;
   const logOutBtn = document.getElementById("logOutBtn") as HTMLButtonElement;
 
-  const header = document.getElementById("header");
-
   const userId = localStorage.getItem("userId");
 
   if (userId) {
@@ -22,7 +20,9 @@ export const showLoggedInUser = async () => {
 
     const username = document.createElement("p");
     username.textContent = `Hej ${user.username}`;
-    header?.appendChild(username);
+    
+    const userBox = document.getElementById("userBox");
+    userBox?.appendChild(username);
 
     loginBtn.classList.toggle("hidden");
     registerBtn.classList.toggle("hidden");
