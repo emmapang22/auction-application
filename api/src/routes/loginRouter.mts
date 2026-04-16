@@ -50,4 +50,12 @@ loginRouter.post("/", async (req, res) => {
   }
 });
 
+loginRouter.post("/logout", (req, res) => {
+  res.clearCookie("login", {
+    path: "/",
+  });
+
+  return res.status(200).json({ message: "Utloggad" });
+});
+
 export default loginRouter;
