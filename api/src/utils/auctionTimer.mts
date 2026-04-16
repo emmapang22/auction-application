@@ -41,6 +41,9 @@ export const startAuctionTimer = (io: any) => {
           if (now >= end) {
             item.status = "ended";
 
+            let winnerUserId: number | null = null;
+            let winnerUsername: string | null = null;
+
             const highestBid = item.bids[item.bids.length - 1];
 
             if (highestBid) {
@@ -55,6 +58,9 @@ export const startAuctionTimer = (io: any) => {
 
                 if (winner) {
                   item.winnerUser = winner.userId;
+
+                  winnerUserId = winner.userId;
+                  winnerUsername = winner.username;
                 }
 
                 console.log("Vinnare:", winner?.username ?? "okänd användare");
@@ -64,6 +70,12 @@ export const startAuctionTimer = (io: any) => {
             }
 
             await item.save();
+
+            io.to(item.itemId.toString()).emit("auctionEnded", {
+              itemId: item.itemId,
+              winnerUserId,
+              winnerUsername,
+            });
 
             console.log("Auktionen är avslutad", item.itemId);
           }

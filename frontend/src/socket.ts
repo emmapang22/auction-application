@@ -48,8 +48,15 @@ socket.on("timerUpdate", (data) => {
   const remainingSeconds = String(seconds % 60).padStart(2, "0");
 
   timerBox.textContent = `${minutes}:${remainingSeconds}`;
-  if (seconds === 0) {
-    showWinnerPopup();
+});
+
+socket.on("auctionEnded", (data) => {
+  const currentUserId = localStorage.getItem("userId");
+
+  if (!currentUserId || !data.winnerUserId) return;
+
+  if (String(data.winnerUserId) === String(currentUserId)) {
+    showWinnerPopup(data.winnerUsername);
   }
 });
 
@@ -71,7 +78,7 @@ socket.on("newBid", (bid: Bid) => {
   }
 });
 
-const showWinnerPopup = () => {
+const showWinnerPopup = (username?: string) => {
   if (document.querySelector(".winnerOverlay")) return;
   const overlay = document.createElement("div");
   overlay.className = "winnerOverlay";
@@ -80,7 +87,8 @@ const showWinnerPopup = () => {
   popup.className = "winnerPopup";
 
   const text = document.createElement("h2");
-  text.textContent = "GRATTIS DU HAR VUNNIT DENNA AUKTION!";
+  text.textContent = `Grattis ${username}, du har vunnit auktionen!`;
+  
 
   const button = document.createElement("button");
   button.textContent = "Betala här!";
