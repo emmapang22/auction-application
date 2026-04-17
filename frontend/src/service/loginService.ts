@@ -20,3 +20,18 @@ export const loginUser = async (username: string, password: string) => {
     return;
   }
 };
+
+export const checkLoginCookie = async () => {
+  try {
+    const response = await fetch("http://localhost:3000/login/verify", {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const data = await response.json();
+    return data.authenticated === true;
+  } catch (error) {
+    console.error("Finns ingen login cookie:", error);
+    return false;
+  }
+};

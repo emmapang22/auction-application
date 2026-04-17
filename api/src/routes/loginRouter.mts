@@ -58,4 +58,24 @@ loginRouter.post("/logout", (req, res) => {
   return res.status(200).json({ message: "Utloggad" });
 });
 
+loginRouter.get("/verify", async (req, res) => {
+  try {
+    const token = req.cookies.login;
+
+    if (!token) {
+      return res.status(401).json({ authenticated: false });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "secret");
+
+    if (!decoded) {
+      return res.status(401).json({ authenticated: false });
+    }
+
+    res.status(200).json({ authenticated: true, user: decoded });
+  } catch (error) {
+    res.status(500).json({ message: error });
+  }
+});
+
 export default loginRouter;
