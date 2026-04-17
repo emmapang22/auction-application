@@ -5,6 +5,8 @@ import { minimumBidOffer } from "../utils/minimumbidOffer.mjs";
 import type { BidRequest } from "../models/requests/bidRequest.mjs";
 import User from "../models/userSchema.mjs";
 
+const TWENTY_SECONDS = 20000;
+
 export const getItem = async (id: string) => {
   return await ItemModel.findOne({ itemId: +id });
 };
@@ -50,10 +52,8 @@ export const createBid = async (bid: BidRequest) => {
 
   const createdBid = await Bid.create(newBid);
 
-  auction.bids.push(newBid);
-
   // Startar om timern
-  auction.endDate = new Date(Date.now() + 20000);
+  auction.endDate = new Date(Date.now() + TWENTY_SECONDS);
 
   await auction.save();
 

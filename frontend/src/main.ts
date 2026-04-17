@@ -13,4 +13,8 @@ document.getElementById("createAuctionBtn")?.addEventListener("click", () => {
   location.href = "/createauction";
 });
 
-showLoggedInUser();
+const userId = localStorage.getItem("userId");
+
+if (userId) {
+  showLoggedInUser(userId);
+}
