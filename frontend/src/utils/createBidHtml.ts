@@ -18,12 +18,14 @@ export const createBidHtml = async (bid: Bid) => {
 
   const time = new Date(bid.createdAt);
 
-  const hours = time.getHours().toString().padStart(2, "0");
-  const minutes = time.getMinutes().toString().padStart(2, "0");
-  const seconds = time.getSeconds().toString().padStart(2, "0");
+  const formattedDate = time.toLocaleString("sv-SE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 
   const timestampData = document.createElement("td");
-  timestampData.textContent = `${hours}:${minutes}:${seconds}`;
+  timestampData.textContent = `${formattedDate}`;
 
   tableRow.append(amountData, bidUserData, timestampData);
   bidTable?.insertBefore(tableRow, bidTable.children[1]);

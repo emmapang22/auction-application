@@ -2,6 +2,7 @@ import type { Bid } from "../models/bid";
 import type { Item } from "../models/item";
 import { getUser } from "../service/userService";
 import { processForm } from "../socket";
+import { formatDate } from "./formatDate";
 
 export const createItemHtml = async (item: Item) => {
   const itemContainer = document.getElementById("itemContainer");
@@ -22,7 +23,6 @@ export const createItemHtml = async (item: Item) => {
   timerBox.className = "timerBox";
   timerBox.textContent = "00:00";
 
-
   const itemInfoContainer = await itemInfo(item);
 
   const bidForm = createBidForm();
@@ -34,60 +34,33 @@ export const createItemHtml = async (item: Item) => {
   const bidErrorMsg = document.createElement("p");
   bidErrorMsg.id = "bidErrorMsg";
 
-const itemPageLayout = document.createElement("div");
-itemPageLayout.className = "itemPageLayout";
+  const itemPageLayout = document.createElement("div");
+  itemPageLayout.className = "itemPageLayout";
 
-const itemLeftColumn = document.createElement("div");
-itemLeftColumn.className = "itemLeftColumn";
+  const itemLeftColumn = document.createElement("div");
+  itemLeftColumn.className = "itemLeftColumn";
 
-const itemRightColumn = document.createElement("div");
-itemRightColumn.className = "itemRightColumn";
+  const itemRightColumn = document.createElement("div");
+  itemRightColumn.className = "itemRightColumn";
 
-const bidSection = document.createElement("div");
-bidSection.className = "bidSection";
+  const bidSection = document.createElement("div");
+  bidSection.className = "bidSection";
 
-const bidHistory = document.getElementById("bidHistory");
+  const bidHistory = document.getElementById("bidHistory");
 
-itemImageContainer.append(itemImage,timerBox);
+  itemImageContainer.append(itemImage, timerBox);
 
-bidSection.append(bidForm, bidErrorMsg);
+  bidSection.append(bidForm, bidErrorMsg);
 
-itemLeftColumn.append(itemImageContainer);
-itemRightColumn.append(itemInfoContainer, bidSection);
+  itemLeftColumn.append(itemImageContainer);
+  itemRightColumn.append(itemInfoContainer, bidSection);
 
-if (bidHistory) {
-  itemRightColumn.append(bidHistory);
-}
+  if (bidHistory) {
+    itemRightColumn.append(bidHistory);
+  }
 
-itemPageLayout.append(itemLeftColumn, itemRightColumn);
-itemContainer.append(itemPageLayout);
-};
-
-const convertIsoDateToDate = (isoString: string) => {
-  const date = new Date(isoString);
-
-  const day = date.getDate();
-
-  const monthNames = [
-    "januari",
-    "februari",
-    "mars",
-    "april",
-    "maj",
-    "juni",
-    "juli",
-    "augusti",
-    "september",
-    "oktober",
-    "november",
-    "december",
-  ];
-  const monthName = monthNames[date.getMonth()];
-
-  const hours = date.getHours().toString().padStart(2, "0");
-  const minutes = date.getMinutes().toString().padStart(2, "0");
-
-  return `${day} ${monthName} ${hours}:${minutes}`;
+  itemPageLayout.append(itemLeftColumn, itemRightColumn);
+  itemContainer.append(itemPageLayout);
 };
 
 const itemInfo = async (item: Item) => {
@@ -102,8 +75,11 @@ const itemInfo = async (item: Item) => {
   itemTitle.textContent = item.title;
 
   const auctionStartDate = document.createElement("p");
-  const date = convertIsoDateToDate(item.startDate.toString());
-  auctionStartDate.textContent = `Start: ${date}`;
+
+  const startDate = new Date(item.startDate);
+  const formattedDate = formatDate(startDate);
+
+  auctionStartDate.textContent = `Start: ${formattedDate}`;
 
   const highestBidText = document.createElement("p");
   highestBidText.id = "highestBidText";

@@ -1,4 +1,5 @@
 import type { Item } from "../models/item";
+import { formatDate } from "./formatDate";
 
 export const createAuctionCard = (item: Item) => {
   const auctionCard = document.createElement("div");
@@ -32,14 +33,8 @@ export const createAuctionCard = (item: Item) => {
 
   const latestBid = item.bids[item.bids.length - 1];
 
-    const startDate = new Date(item.startDate);
-
-  const formattedDate = startDate.toLocaleString("sv-SE", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const startDate = new Date(item.startDate);
+  const formattedDate = formatDate(startDate);
 
   const startDateText = document.createElement("p");
   startDateText.textContent = `Start: ${formattedDate}`;
@@ -52,7 +47,7 @@ export const createAuctionCard = (item: Item) => {
     auctionCardDetails.append(highestBidAmount);
   }
 
-  auctionCardDetails.append(startDateText)
+  auctionCardDetails.append(startDateText);
   imageContainer.appendChild(image);
   auctionCard.append(imageContainer, auctionCardDetails);
   return auctionCard;
