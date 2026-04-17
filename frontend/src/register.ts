@@ -53,6 +53,10 @@ document.getElementById("registerForm")?.addEventListener("submit", async (e) =>
         successMsg.textContent = "Konto skapat!";
     }
 
+    setTimeout(() => {
+        location.href = "/login";
+    }, 1000);
+
  
 });
 
