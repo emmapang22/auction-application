@@ -30,12 +30,10 @@ export const startAuctionTimer = (io: any) => {
         if (item.status === "active") {
           const secondsLeft = Math.max(0, Math.ceil((end - now) / 1000));
 
-           io.to(item.itemId.toString()).emit("timerUpdate", {
+          io.to(item.itemId.toString()).emit("timerUpdate", {
             itemId: item.itemId,
             secondsLeft,
           });
-
-          console.log("Auktion", item.itemId, "Sekunder kvar:", secondsLeft);
 
           // Avslut
           if (now >= end) {

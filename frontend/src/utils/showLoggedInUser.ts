@@ -1,6 +1,7 @@
+import { checkLoginCookie } from "../service/loginService";
 import { getUser } from "../service/userService";
 
-export const showLoggedInUser = async () => {
+export const showLoggedInUser = async (userId: string) => {
   const loginBtn = document.getElementById("loginBtn") as HTMLButtonElement;
   const registerBtn = document.getElementById(
     "registerBtn",
@@ -13,14 +14,14 @@ export const showLoggedInUser = async () => {
   ) as HTMLButtonElement;
   const logOutBtn = document.getElementById("logOutBtn") as HTMLButtonElement;
 
-  const userId = localStorage.getItem("userId");
+  const hasLoginCookie = await checkLoginCookie();
 
-  if (userId) {
+  if (hasLoginCookie && userId) {
     const user = await getUser(userId);
 
     const username = document.createElement("p");
     username.textContent = `Hej ${user.username}`;
-    
+
     const userBox = document.getElementById("userBox");
     userBox?.appendChild(username);
 
@@ -29,6 +30,10 @@ export const showLoggedInUser = async () => {
     myAuctionsBtn.classList.toggle("hidden");
     createAuctionBtn.classList.toggle("hidden");
     logOutBtn.classList.toggle("hidden");
+  }
+
+  if (!hasLoginCookie) {
+    localStorage.removeItem("userId");
   }
 
   logOutBtn.addEventListener("click", async () => {

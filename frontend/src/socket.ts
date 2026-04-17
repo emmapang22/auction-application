@@ -6,6 +6,7 @@ import { createBidHtml } from "./utils/createBidHtml";
 import { createBid, getSpecificItem } from "./service/itemService";
 import { createItemHtml } from "./utils/createItemHtml";
 import type { Bid } from "./models/bid";
+import { checkLoginCookie } from "./service/loginService";
 
 const socket = io("http://localhost:3000", { withCredentials: true });
 
@@ -39,7 +40,7 @@ socket.on("connect", async () => {
 
 socket.on("timerUpdate", (data) => {
   const timerBox = document.getElementById(`timerBox-${data.itemId}`);
-  console.log("Timer Event:", data);
+
   if (!timerBox) return;
 
   const seconds = data.secondsLeft;
@@ -88,7 +89,6 @@ const showWinnerPopup = (username?: string) => {
 
   const text = document.createElement("h2");
   text.textContent = `Grattis ${username}, du har vunnit auktionen!`;
-  
 
   const button = document.createElement("button");
   button.textContent = "Betala här!";
@@ -109,8 +109,12 @@ export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
 
   const userId = localStorage.getItem("userId");
 
-  if (!userId) {
-    return console.error("There is no user ID in localStorage");
+  const hasLoginCookie = await checkLoginCookie();
+
+  if (!hasLoginCookie || !userId) {
+    console.error("Det saknas login cookie eller userId");
+    return (bidErrorMsg.textContent =
+      "Du måste vara inloggad för att ett lägga bud");
   }
 
   const data = await createBid(itemId, userId, theBid);
@@ -121,5 +125,6 @@ export const processForm = async (bidErrorMsg: HTMLElement, itemId: string) => {
 
   socket.emit("createBid", data, itemId);
 
+  bidErrorMsg.innerHTML = "";
   (document.getElementById("bidInput") as HTMLInputElement).value = "";
 };
