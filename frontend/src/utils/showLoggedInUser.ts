@@ -31,8 +31,14 @@ export const showLoggedInUser = async () => {
     logOutBtn.classList.toggle("hidden");
   }
 
-  logOutBtn.addEventListener("click", () => {
+  logOutBtn.addEventListener("click", async () => {
     localStorage.removeItem("userId");
+
+    await fetch("/login/logout", {
+      method: "POST",
+      credentials: "include",
+    });
+
     location.href = "/";
   });
 };
