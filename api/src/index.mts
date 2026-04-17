@@ -15,6 +15,8 @@ import auctionRouter from "./routes/auctionRouter.mjs";
 import userRouter from "./routes/userRouter.mjs";
 import { startAuctionTimer } from "./utils/auctionTimer.mjs";
 import cookie from "cookie";
+import jwt from "jsonwebtoken";
+import type { UserDto } from "./models/userDto.mjs";
 
 config();
 
@@ -74,6 +76,23 @@ io.on("connection", async (socket) => {
     if (!loginCookie) {
       return console.error("Användaren måste vara inloggad för att lägga bud");
     }
+
+    let userId = null;
+
+    if (loginCookie) {
+      try {
+        const decoded = jwt.decode(loginCookie) as UserDto;
+        userId = decoded.userId;
+        console.log("Autentiserad användare:", userId);
+      } catch (error) {
+        console.log("Ogiltig token");
+      }
+    }
+
+    if (!userId) {
+      console.error("Användaren måste vara inloggad för att lägga bud");
+      return;
+    }
     console.log("Server createBid received", bid, itemId);
 
     const foundAuction = await ItemModel.findOne({ itemId: +itemId });
@@ -81,6 +100,11 @@ io.on("connection", async (socket) => {
     if (!foundAuction) {
       throw new Error(`Kunde inte hitta auktionen med id: ${+itemId}`);
     }
+
+    bid.userId = userId;
+
+    foundAuction.bids.push(bid);
+    await foundAuction.save();
 
     console.log("server emitting newBid", bid);
 
