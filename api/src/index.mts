@@ -14,6 +14,7 @@ import type { Item } from "./models/item.mjs";
 import auctionRouter from "./routes/auctionRouter.mjs";
 import userRouter from "./routes/userRouter.mjs";
 import { startAuctionTimer } from "./utils/auctionTimer.mjs";
+import cookie from "cookie";
 
 config();
 
@@ -66,6 +67,13 @@ io.on("connection", async (socket) => {
   });
 
   socket.on("createBid", async (bid: BidDto, itemId: string) => {
+    const cookies = cookie.parse(socket.handshake.headers.cookie || "");
+
+    const loginCookie = cookies.login;
+
+    if (!loginCookie) {
+      return console.error("Användaren måste vara inloggad för att lägga bud");
+    }
     console.log("Server createBid received", bid, itemId);
 
     const foundAuction = await ItemModel.findOne({ itemId: +itemId });
